@@ -3,6 +3,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import Airtable from 'airtable';
 import express from 'express';
+import cors from 'cors';
 import dotenv from 'dotenv';
 
 // Load from .env.local for local development, .env for production
@@ -273,6 +274,14 @@ server.registerTool(
 // Create Express app for StreamableHTTP transport
 const app = express();
 const port = process.env.PORT || 3000;
+
+// Enable CORS for all origins (required for Dust.tt and other external services)
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: false
+}));
 
 app.use(express.json());
 
