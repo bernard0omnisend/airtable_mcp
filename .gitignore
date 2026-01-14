@@ -28,3 +28,7 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Project documentation (internal)
+CLAUDE.md
+claude.md
