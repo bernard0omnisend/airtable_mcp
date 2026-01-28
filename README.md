@@ -4,12 +4,28 @@ A Model Context Protocol (MCP) server for Airtable API integration, enabling Cla
 
 ## Features
 
-- **List Records**: Retrieve records from Airtable tables with filtering and view support
+### Schema Discovery
+- **List Bases**: Discover all accessible bases with IDs and permission levels
+- **List Tables**: Get all tables in a base with field schemas (multiple detail levels)
+- **Describe Table**: Get detailed schema for a specific table
+
+### Record Operations
+- **List Records**: Retrieve records with filtering and view support
 - **Get Record**: Fetch a specific record by ID
 - **Create Record**: Add new records to tables
 - **Update Record**: Modify existing records
 - **Delete Record**: Remove records from tables
 - **Search Records**: Search for records by field values
+
+### Schema Management
+- **Create Table**: Create new tables with field definitions
+- **Update Table**: Modify table name or description
+- **Create Field**: Add new fields to existing tables
+- **Update Field**: Update field name or description
+
+### Comments
+- **List Comments**: Get comments on records (with pagination)
+- **Create Comment**: Add comments with @mentions and threading support
 
 ## Prerequisites
 
@@ -62,17 +78,42 @@ curl http://localhost:3000/health
 
 ## Available Tools
 
-### 1. `list_records`
-List records from an Airtable table.
+### Schema Discovery
+
+#### 1. `list_bases`
+List all accessible Airtable bases.
+
+**Parameters:** None
+
+**Returns:** List of bases with IDs, names, and permission levels.
+
+#### 2. `list_tables`
+Get all tables in a base with their field schemas.
 
 **Parameters:**
 - `baseId` (string, required): Airtable base ID (e.g., `appXXXXXXXXXXXXXX`)
+- `detailLevel` (string, optional): `minimal`, `standard`, or `full` (default: `standard`)
+
+#### 3. `describe_table`
+Get detailed schema for a specific table.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `tableIdOrName` (string, required): Table ID or name
+
+### Record Operations
+
+#### 4. `list_records`
+List records from an Airtable table.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
 - `tableName` (string, required): Table name
 - `maxRecords` (number, optional): Max records to return (default: 100)
 - `view` (string, optional): View name to use
 - `filterByFormula` (string, optional): Airtable formula for filtering
 
-### 2. `get_record`
+#### 5. `get_record`
 Get a specific record by ID.
 
 **Parameters:**
@@ -80,7 +121,7 @@ Get a specific record by ID.
 - `tableName` (string, required): Table name
 - `recordId` (string, required): Record ID
 
-### 3. `create_record`
+#### 6. `create_record`
 Create a new record.
 
 **Parameters:**
@@ -88,7 +129,7 @@ Create a new record.
 - `tableName` (string, required): Table name
 - `fields` (object, required): Field names and values
 
-### 4. `update_record`
+#### 7. `update_record`
 Update an existing record.
 
 **Parameters:**
@@ -97,7 +138,7 @@ Update an existing record.
 - `recordId` (string, required): Record ID to update
 - `fields` (object, required): Field names and values to update
 
-### 5. `delete_record`
+#### 8. `delete_record`
 Delete a record.
 
 **Parameters:**
@@ -105,7 +146,7 @@ Delete a record.
 - `tableName` (string, required): Table name
 - `recordId` (string, required): Record ID to delete
 
-### 6. `search_records`
+#### 9. `search_records`
 Search for records by field value.
 
 **Parameters:**
@@ -114,6 +155,68 @@ Search for records by field value.
 - `fieldName` (string, required): Field to search in
 - `searchValue` (string, required): Value to search for
 - `maxRecords` (number, optional): Max records to return (default: 100)
+
+### Schema Management
+
+#### 10. `create_table`
+Create a new table in a base.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `name` (string, required): Table name
+- `description` (string, optional): Table description
+- `fields` (array, required): Array of field definitions with `name`, `type`, and optional `options`
+
+#### 11. `update_table`
+Update a table's name or description.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `tableId` (string, required): Table ID
+- `name` (string, optional): New table name
+- `description` (string, optional): New description
+
+#### 12. `create_field`
+Add a new field to an existing table.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `tableId` (string, required): Table ID
+- `name` (string, required): Field name
+- `type` (string, required): Field type (e.g., `singleLineText`, `number`, `singleSelect`)
+- `description` (string, optional): Field description
+- `options` (object, optional): Field-type-specific options
+
+#### 13. `update_field`
+Update a field's name or description.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `tableId` (string, required): Table ID
+- `fieldId` (string, required): Field ID
+- `name` (string, optional): New field name
+- `description` (string, optional): New description
+
+### Comments
+
+#### 14. `list_comments`
+List comments on a record.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `tableId` (string, required): Table ID
+- `recordId` (string, required): Record ID
+- `offset` (string, optional): Pagination offset
+
+#### 15. `create_comment`
+Add a comment to a record.
+
+**Parameters:**
+- `baseId` (string, required): Airtable base ID
+- `tableId` (string, required): Table ID
+- `recordId` (string, required): Record ID
+- `text` (string, required): Comment text (use `@[usrXXX]` for mentions)
+- `parentCommentId` (string, optional): Parent comment ID for threading
 
 ## Railway Deployment
 
@@ -193,6 +296,16 @@ claude config add-mcp airtable https://your-app.railway.app/mcp
 
 Once configured, you can ask Claude to interact with your Airtable:
 
+### Discover your bases and schema
+```
+"Show me all my Airtable bases"
+
+"What tables are in the Voice of Customer base?"
+
+"Describe the schema of the 'Feature requests' table"
+```
+
+### Work with records
 ```
 "List all records from the 'Tasks' table in base appXXXXXXXXXXXXXX"
 
@@ -203,16 +316,31 @@ Once configured, you can ask Claude to interact with your Airtable:
 "Update record recXXXXXXXXXXXXXX in the 'Tasks' table to mark status as 'Complete'"
 ```
 
+### Manage schema
+```
+"Create a new table called 'Feedback' with fields: Title (text), Rating (number), and Status (single select)"
+
+"Add a 'Due Date' field to the Tasks table"
+```
+
+### Comments
+```
+"Show me the comments on this record"
+
+"Add a comment to record recXXX saying 'Ready for review'"
+```
+
 ## Finding Your Airtable IDs
 
-### Base ID
-1. Open your base in Airtable
-2. Go to Help → API documentation
-3. The base ID is shown at the top (starts with `app`)
-4. Or extract from URL: `https://airtable.com/appXXXXXXXXXXXXXX/...`
+With the new `list_bases` and `list_tables` tools, you can discover IDs dynamically. But if you need to find them manually:
 
-### Table Name
-- Use the exact table name as shown in your Airtable base (case-sensitive)
+### Base ID
+1. Use `list_bases` tool to see all your bases
+2. Or open your base in Airtable → URL contains `appXXXXXXXXXXXXXX`
+
+### Table ID/Name
+1. Use `list_tables` tool to see all tables in a base
+2. Or use the exact table name as shown in Airtable (case-sensitive)
 
 ### Record ID
 - Visible in the Airtable URL when you open a record

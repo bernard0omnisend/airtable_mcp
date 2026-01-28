@@ -1,0 +1,810 @@
+# Airtable API Documentation: Sales calls analysis Base
+
+## Overview
+
+This documentation covers the Airtable API for the "Sales calls analysis" base, which provides programmatic access to sales and CSM call recordings from Gong, along with structured analysis of call content, competitive intelligence, and customer insights.
+
+**Base ID:** `appEOG0JKt6pY3fC0`
+
+## API Fundamentals
+
+### Authentication
+
+The API uses token-based authentication with HTTP Bearer tokens. All requests must include:
+
+```
+Authorization: Bearer YOUR_SECRET_API_TOKEN
+```
+
+All requests must be made over HTTPS.
+
+**Example Request:**
+```
+curl https://api.airtable.com/v0/appEOG0JKt6pY3fC0/Sales%20calls%204%20analysis \
+  -H "Authorization: Bearer YOUR_SECRET_API_TOKEN"
+```
+
+### Rate Limits
+
+- **Limit:** 5 requests per second per base
+- **Error Code:** 429 (Too Many Requests)
+- **Wait Time:** 30 seconds before retrying after rate limit hit
+- **Note:** This limit applies to all plans; higher limits are not available
+
+### General Information
+
+- The API follows REST semantics and returns JSON-encoded responses
+- Standard HTTP status codes indicate operation outcomes
+- Personal access tokens are recommended for development (create at `/create/tokens`)
+- For production, consider OAuth authentication
+- Attachment URLs expire 2 hours after being returned; download them to persist
+
+### Related APIs
+
+- **Metadata API:** List bases, tables, fields, and views
+- **Enterprise API:** Manage collaborators, invites, shares, and block installations
+- **Webhooks API:** Receive programmatic notifications on data changes
+
+---
+
+## Tables and Schema
+
+### Table 1: Calls from 2025-07-14 to now
+
+**Table ID:** `tblGAndVt1DSrXM1n`
+
+Synced table containing call recordings from Gong. This table syncs automatically with Gong and does not support CREATE or DELETE operations.
+
+**Restrictions:**
+- POST requests to create records will fail
+- DELETE requests to delete records will fail
+- PATCH requests to update synced fields will fail
+- READ operations are allowed only
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| ID | fldbk9xq4Oec7T5J4 | Text | Gong call ID. Synced from Gong. |
+| Title | fldK6JBZ99Enb0q4M | Text | Call title. Synced from Gong. |
+| Created time | fldRp7IbSrC8T0CYc | Created time | UTC date and time when record was created (ISO 8601 format). |
+| Transcript | fldB2AWm6V0Dnn5ty | Long text | Full call transcript. Synced from Gong. |
+| Duration | fldWp2VkKPtaZfBFv | Duration | Call duration in seconds. Synced from Gong. |
+| URL | fldM0lKuJNTUMvFmv | URL | URL link to Gong call recording. Synced from Gong. |
+| Call type | fldHsXnYXYb2Z7xdr | Formula | Computed value. Returns "CSM" or "Sales" based on participant email domains. |
+| Scheduled | fldCbdyFo6gEXqie0 | Date and time | Scheduled call time. Synced from Gong. |
+| Started | fldaGzPjbMsWk0E9a | Date and time | Actual call start time. Synced from Gong. |
+| Meeting URL | fldZtkE74CNJjLA24 | URL | Original meeting URL. Synced from Gong. |
+| Direction | fldIvwUUGU3Rrbycw | Single select | Call direction: Inbound, Outbound, Conference, Unknown. Synced from Gong. |
+| Scope | fldl8zaFP2X7jsiX6 | Single select | Call scope: Internal, External, Unknown. Synced from Gong. |
+| Media | flddD1WAPQ7p1uArj | Single select | Media type: Audio, Video. Synced from Gong. |
+| Language | fldbbaJAQEJZCFZTL | Text | Call language. Synced from Gong. |
+| Purpose | fldAl47fy2L0nbkpc | Text | Call purpose. Synced from Gong. |
+| Topics | fldDNt05HfNfQp6MP | Long text | Topics discussed in call. Synced from Gong. |
+| Highlights | fldF9FkgjfAffcB9g | Long text | Call highlights. Synced from Gong. |
+| Key points | fldyta6trozdmWkiM | Long text | Key points from call. Synced from Gong. |
+| Brief | fldRy3h6BichQyb2X | Long text | Brief summary of call. Synced from Gong. |
+| Participant emails | fld8IWGKul2v2sr1V | Long text | Email addresses of call participants. Synced from Gong. |
+| Participant email domains | flds3mn9p5cHYyQPW | Long text | Email domains of call participants. Synced from Gong. |
+| Is private | fldfaYUQ3VELIvSjY | Checkbox | Whether call is marked private. Synced from Gong. |
+| Audio URL | fldAVywKmciACHnBv | URL | URL to audio recording. Synced from Gong. |
+| Video URL | fldCTdrf04a4b9iB3 | URL | URL to video recording. Synced from Gong. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Calls%20from%202025-07-14%20to%20now` (allowed)
+- Retrieve record: `GET /v0/{baseId}/Calls%20from%202025-07-14%20to%20now/{recordId}` (allowed)
+- Create records: `POST /v0/{baseId}/Calls%20from%202025-07-14%20to%20now` (NOT ALLOWED - Synced table)
+- Update records: `PATCH /v0/{baseId}/Calls%20from%202025-07-14%20to%20now` (NOT ALLOWED - Synced fields)
+- Delete records: `DELETE /v0/{baseId}/Calls%20from%202025-07-14%20to%20now/{recordId}` (NOT ALLOWED - Synced table)
+
+---
+
+### Table 2: Sales calls 4 analysis
+
+**Table ID:** `tblw0s8AxWQyDEF0I`
+
+Main analysis table containing structured analysis of sales calls.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Name | fldc3lJqmEQ4ZLtv0 | Text | Gong call ID. Unique identifier. |
+| Title | fldLIppKEScAfxiIS | Text | Call title. |
+| Created time | fld7BRxebf3ylMGY6 | Date and time | Call creation timestamp. |
+| Transcript | fld5QiczBQ9SA9vy7 | Long text | Full call transcript. |
+| Duration | fld32zlhZOMJn1Ioe | Duration | Call duration in seconds. |
+| URL | fldgjMUFp2m6ToVHg | URL | URL to Gong call recording. |
+| Current ESP | fldLQHs8Z2bHRS7bX | Single select | Current email service provider: Klaviyo, Mailchimp, Yotpo, Shopify Email, Brevo, MailerLite, Campaign Monitor, Sendlane, ActiveCampaign, Attentive, Other, Flodesk. |
+| Has tried Omnisend | fldKbzDTO0KExWnhF | Single select | Whether prospect has tried Omnisend: Yes, No. |
+| Ecommerce platform | fldt8DyY1cQ4OjEP7 | Single select | E-commerce platform: Shopify, WooCommerce, BigCommerce, API, Wix, Other. |
+| List size | fld3AamAVIihGoz59 | Single select | Email list size category: S (small), M/L (medium/large), Unknown. |
+| Trigger for change | fldM0V6U9awlLy7w0 | Multiple select | Reasons for considering change: Poor performance results, Capability ceiling, High costs, External events, Poor usability and Support, Forced Event, Performance Failure, Other. |
+| Why not Omnisend | fld9FeuGmxavu3pLd | Multiple select | Reasons against Omnisend: Missing comms channel, Ecom platform missmatch, Product gap, Integration ecosystem, Pricing, Pricing Fit, Use Case Mismatch, Other, Compliance & industry, Migration. |
+| Alternatives | fldEojNVrkgLRYoLI | Single select | Alternative ESPs being evaluated (same values as Current ESP). |
+| Feature requests | fldnJ7iClvz7sQrtU | Link to another record | Array of linked Feature requests records. |
+| Usability issues | flduSbWMrOdgvF1Ar | Link to another record | Array of linked Usability issues records. |
+| Pricing questions | fldGF1TnmWSJ3fOIl | Link to another record | Array of linked Pricing questions records. |
+| Reason for change | fldJJLg20KYGInVT0 | Link to another record | Array of linked Reason for change records. |
+| Holding back | fldSQkVT1hckzzXc8 | Link to another record | Array of linked Holding back records. |
+| What else considering | fldzOcrLhwucNo6ro | Link to another record | Array of linked What else considering records. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Sales%20calls%204%20analysis`
+- Retrieve record: `GET /v0/{baseId}/Sales%20calls%204%20analysis/{recordId}`
+- Create records: `POST /v0/{baseId}/Sales%20calls%204%20analysis`
+- Update/Upsert records: `PATCH /v0/{baseId}/Sales%20calls%204%20analysis`
+- Delete records: `DELETE /v0/{baseId}/Sales%20calls%204%20analysis/{recordId}`
+
+---
+
+### Table 3: Reason for change
+
+**Table ID:** `tblOQVeFdcbow0HG2`
+
+Detailed insights about why prospects are switching email service providers.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Insights | fldSkiLavXMNwrVoQ | Long text | Detailed insights about reason for change. |
+| Category | fldaTFjPZZIv2E95O | Single select | Category: Poor performance results, Capability ceiling, High costs, External events, Poor usability and support, Other. |
+| Quote | fldGTOZycQS9Ehb7h | Long text | Direct quote from prospect. |
+| Sales calls 4 analysis | fldhVX6UHyCVmcY32 | Link to another record | Link to source Sales calls 4 analysis record. |
+| Created time (from Sales calls 4 analysis) | fldgaqeoZnpVzw8dW | Lookup | Lookup of Created time from linked Sales calls 4 analysis. |
+| List size (from Sales calls 4 analysis) | fldKQ89IS9SzNUf08 | Lookup | Lookup of List size from linked Sales calls 4 analysis. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Reason%20for%20change`
+- Retrieve record: `GET /v0/{baseId}/Reason%20for%20change/{recordId}`
+- Create records: `POST /v0/{baseId}/Reason%20for%20change`
+- Update/Upsert records: `PATCH /v0/{baseId}/Reason%20for%20change`
+- Delete records: `DELETE /v0/{baseId}/Reason%20for%20change/{recordId}`
+
+---
+
+### Table 4: Holding back
+
+**Table ID:** `tblNDXYxggWK2NwFF`
+
+Objections and factors preventing prospects from choosing Omnisend.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Insights | fldR7kv2y1x92eKnt | Long text | Detailed insights about objections. |
+| What's holding back | fld9GH3H23tRyrY4r | Single select | Objection category: Missing comms channel, Use Case Mismatch, Product gap, Compliance & industry, Integration ecosystem, Pricing Fit, Migration, Other. |
+| Quote | fldYZw3aU5tLUhfvJ | Long text | Direct quote from prospect. |
+| Sales calls 4 analysis | fldxIIiebJMcTUnUB | Link to another record | Link to source Sales calls 4 analysis record. |
+| Categories | flda21iCcFHoaeA3a | Single select | Additional category: Data Integrity Risk, Asset Migration Debt, Technical Continuity, Deliverability Anxiety, Operational Disruption, Other, Other Friction. |
+| Created time (from Sales calls 4 analysis) | - | Lookup | Lookup of Created time from linked Sales calls 4 analysis. |
+| List size (from Sales calls 4 analysis) | - | Lookup | Lookup of List size from linked Sales calls 4 analysis. |
+| Transcript (from Sales calls 4 analysis) | - | Lookup | Lookup of Transcript from linked Sales calls 4 analysis. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Holding%20back`
+- Retrieve record: `GET /v0/{baseId}/Holding%20back/{recordId}`
+- Create records: `POST /v0/{baseId}/Holding%20back`
+- Update/Upsert records: `PATCH /v0/{baseId}/Holding%20back`
+- Delete records: `DELETE /v0/{baseId}/Holding%20back/{recordId}`
+
+---
+
+### Table 5: What else considering
+
+**Table ID:** `tblGAFF72sByeliWE`
+
+Alternative email service providers being evaluated by prospects.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Insights | fldK42cCkdcXeMwEs | Long text | Insights about competitor evaluation. |
+| Considered ESPs | fld2DpKhOf8FKZKlq | Single select | Alternative ESP: Klaviyo, Mailchimp, Yotpo, Shopify email, Brevo, MailerLite, Campaign monitor, Attentive, Sendlane, Active Campaign, Other. |
+| Quote | fldeGHti3FDAbtwZW | Long text | Direct quote from prospect. |
+| Sales calls 4 analysis | fldZQJ6hfUIED2Sc8 | Link to another record | Link to source Sales calls 4 analysis record. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/What%20else%20considering`
+- Retrieve record: `GET /v0/{baseId}/What%20else%20considering/{recordId}`
+- Create records: `POST /v0/{baseId}/What%20else%20considering`
+- Update/Upsert records: `PATCH /v0/{baseId}/What%20else%20considering`
+- Delete records: `DELETE /v0/{baseId}/What%20else%20considering/{recordId}`
+
+---
+
+### Table 6: Feature requests
+
+**Table ID:** `tblneQWme170nsPK0`
+
+Feature requests and capability gaps identified in sales calls.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Insight | fldPZp2sfxZnHX3in | Long text | Detailed feature request description. |
+| Quote | fldEZt4LhpGF9E8vz | Long text | Direct quote from prospect. |
+| Dealbraker? | fldJVvjvTOfcR1GAk | Checkbox | Whether this is a deal-breaker feature. |
+| Product area | fldNnXNwa40NhFqDR | Link to another record | Link to product area table. |
+| Feature request | fldceCM6zTZ8oMQSw | Link to another record | Link to Feature request list table. |
+| Count of mentions (from Feature request) | fldFWmyoH9YOfjwyf | Lookup | Lookup of count from linked Feature request list. |
+| Sales calls 4 analysis | fldVhx9z4YiAfrbQc | Link to another record | Link to source Sales calls 4 analysis record. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Feature%20requests`
+- Retrieve record: `GET /v0/{baseId}/Feature%20requests/{recordId}`
+- Create records: `POST /v0/{baseId}/Feature%20requests`
+- Update/Upsert records: `PATCH /v0/{baseId}/Feature%20requests`
+- Delete records: `DELETE /v0/{baseId}/Feature%20requests/{recordId}`
+
+---
+
+### Table 7: Pricing questions
+
+**Table ID:** `tblnttfaFxvd5pJ7y`
+
+Pricing and pricing model questions raised in sales calls.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Insight | fldjj1lePGTF6zqKT | Long text | Pricing question or concern. |
+| Quote | fldVzv3lGKxf2xXaQ | Long text | Direct quote from prospect. |
+| Pricing questinos copy | fld7J2ZY5lcHd7ugQ | Link to another record | Link to Pricing questinos context table. |
+| Sales calls 4 analysis | fldvkAsntI0tFsXdV | Link to another record | Link to source Sales calls 4 analysis record. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Pricing%20questions`
+- Retrieve record: `GET /v0/{baseId}/Pricing%20questions/{recordId}`
+- Create records: `POST /v0/{baseId}/Pricing%20questions`
+- Update/Upsert records: `PATCH /v0/{baseId}/Pricing%20questions`
+- Delete records: `DELETE /v0/{baseId}/Pricing%20questions/{recordId}`
+
+---
+
+### Table 8: Usability issues
+
+**Table ID:** `tbl9ZgI1uUNBQhPkt`
+
+UX and usability problems mentioned in sales calls.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Insight | - | Long text | Detailed description of usability issue. |
+| Quote | - | Long text | Direct quote from prospect. |
+| Product area | - | Link to another record | Link to product area table. |
+| Sales calls 4 analysis | - | Link to another record | Link to source Sales calls 4 analysis record. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Usability%20issues`
+- Retrieve record: `GET /v0/{baseId}/Usability%20issues/{recordId}`
+- Create records: `POST /v0/{baseId}/Usability%20issues`
+- Update/Upsert records: `PATCH /v0/{baseId}/Usability%20issues`
+- Delete records: `DELETE /v0/{baseId}/Usability%20issues/{recordId}`
+
+---
+
+### Table 9: Feature request list
+
+**Table ID:** `tblUySjxQ8FefOkjD`
+
+Aggregated list of unique feature requests across all sales calls.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Feature request | fldbjvrWTweT10D4c | Long text | Feature request title. |
+| Description | flda1HVnfC0uZKAuw | Long text | Detailed description. |
+| Product area | fld3xZhJJlKD9ZNMm | Text | Product area name. |
+| Feature requests | fldsW34s1ZndpZihE | Link to another record | Array of linked Feature requests records. |
+| Count of mentions | fldI7iVhdlGAeVeWk | Count | Count of Feature requests mentioning this request. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Feature%20request%20list`
+- Retrieve record: `GET /v0/{baseId}/Feature%20request%20list/{recordId}`
+- Create records: `POST /v0/{baseId}/Feature%20request%20list`
+- Update/Upsert records: `PATCH /v0/{baseId}/Feature%20request%20list`
+- Delete records: `DELETE /v0/{baseId}/Feature%20request%20list/{recordId}`
+
+---
+
+### Table 10: Pricing questinos context
+
+**Table ID:** `tblOHKL6njojJ22yg`
+
+Pricing question categories and context.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Pricing questions | fldaKuQg96VqfGuX2 | Text | Category name (e.g., "Scaling & Admin", "SMS related questions"). |
+| Description | fldSb7iBF4ZIJtgg4 | Long text | Category description. |
+| Quote | fldmNMzhowqlGagBy | Long text | Example quote. |
+| Pricing questions 2 | fldyZ2fZyrDpf2EO4 | Link to another record | Array of linked Pricing questions records. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Pricing%20questinos%20context`
+- Retrieve record: `GET /v0/{baseId}/Pricing%20questinos%20context/{recordId}`
+- Create records: `POST /v0/{baseId}/Pricing%20questinos%20context`
+- Update/Upsert records: `PATCH /v0/{baseId}/Pricing%20questinos%20context`
+- Delete records: `DELETE /v0/{baseId}/Pricing%20questinos%20context/{recordId}`
+
+---
+
+### Table 11: Sales calls analysis old
+
+**Table ID:** `tbla2cTQlhCLQcMhc`
+
+Legacy analysis data from previous sales call analysis efforts.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Name | fldQ55uGaZChcjAMu | Text | Gong call ID. |
+| Title | fldpK9a0sdYNs5pZm | Text | Call title. |
+| Created time | fldLDBiuZAPLykNfA | Date and time | Call creation timestamp. |
+| Transcript | fldJS2XPpbV5NHCPB | Long text | Full call transcript. |
+| Duration | fldH4j6xN9yWAzPFI | Duration | Call duration in seconds. |
+| URL | fldUlwFVdn8j6W2YK | URL | URL to Gong call recording. |
+| Is sales call | fldHFixEbTozAws67 | Long text | Whether this is a sales call. |
+| Coming from | fld9n2jpOezTDAPTG | - | Prospect source. |
+| Product awareness | fldEEWL07JLyS0rGw | - | Prospect awareness of product. |
+| Reason for switch | fldc7NlKBwK82ufXt | Long text | Reason for switching providers. |
+| Desired outcomes with new ESP | fldm2HXYrnN8EikBX | Long text | Desired outcomes. |
+| Product capability | fldGswaHg6onnLoma | Long text | Product capability gaps. |
+| Top usability & workflow issues | fldvg9NCo0cFJVD0s | Long text | Usability issues. |
+| Migration concerns | fldNtTolAPqbiAfWf | Long text | Migration concerns. |
+| Primary reason why Omnisend won't fit | fldntheQ8rnPjyxl6 | Long text | Objection summary. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Sales%20calls%20analysis%20old`
+- Retrieve record: `GET /v0/{baseId}/Sales%20calls%20analysis%20old/{recordId}`
+- Create records: `POST /v0/{baseId}/Sales%20calls%20analysis%20old`
+- Update/Upsert records: `PATCH /v0/{baseId}/Sales%20calls%20analysis%20old`
+- Delete records: `DELETE /v0/{baseId}/Sales%20calls%20analysis%20old/{recordId}`
+
+---
+
+### Table 12: product area
+
+**Table ID:** `tblJINJr2nN1kbTpi`
+
+Product area categories for organizing feedback by feature area.
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Name | fldpba57XzSrNucju | Text | Product area name (e.g., "Ecommerce plat.", "Integrations", "Access", "Activation", "Analytics & Reports"). |
+| Description | fldfJ5P513TAd8fVX | Long text | Area description. |
+| Feature requests | fld2KkZXHrykrJea2 | Link to another record | Array of linked Feature requests. |
+| Usability issues | fldWApq2JMny9rEka | Link to another record | Array of linked Usability issues. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/product%20area`
+- Retrieve record: `GET /v0/{baseId}/product%20area/{recordId}`
+- Create records: `POST /v0/{baseId}/product%20area`
+- Update/Upsert records: `PATCH /v0/{baseId}/product%20area`
+- Delete records: `DELETE /v0/{baseId}/product%20area/{recordId}`
+
+---
+
+### Table 13: CSM calls
+
+**Table ID:** `tblq25HwTAGZ6g9kg`
+
+Customer Success Manager call recordings and analysis.
+
+**Restrictions:**
+- POST requests to create records will fail
+- DELETE requests to delete records will fail
+- READ operations are allowed only
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| ID | fldkcjTC7gD1UOnSC | Text | Gong call ID. |
+| Title | fld4KKuFRdcKV4ogl | Text | Call title. |
+| Started | fldwfvZ6KNwkRJM0n | Date | Call start date. |
+| Transcript | fldMpwyIpY9t8DAQM | Long text | Full call transcript. |
+| Duration | fldBJHUT44qdYP0bP | Duration | Call duration in seconds. |
+| URL | fldwviN6jJTvzFOba | URL | URL to Gong call recording. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/CSM%20calls` (allowed)
+- Retrieve record: `GET /v0/{baseId}/CSM%20calls/{recordId}` (allowed)
+- Create records: `POST /v0/{baseId}/CSM%20calls` (NOT ALLOWED)
+- Delete records: `DELETE /v0/{baseId}/CSM%20calls/{recordId}` (NOT ALLOWED)
+
+---
+
+## API Operations Guide
+
+### List Records
+
+**Endpoint:** `GET /v0/{baseId}/{tableName}`
+
+**Query Parameters:**
+- `fields`: Comma-separated list of field names to return
+- `filterByFormula`: Airtable formula syntax for filtering records
+- `maxRecords`: Maximum number of records to return per request
+- `pageSize`: Number of records per page (default: 100, max: 100)
+- `sort`: Sort order (e.g., `[{field: "Created time", direction: "desc"}]`)
+- `view`: Specific view to list records from
+- `offset`: Pagination offset for retrieving next page
+
+**Example:**
+```
+GET /v0/appEOG0JKt6pY3fC0/Sales%20calls%204%20analysis?maxRecords=10&sort=[{"field":"Created time","direction":"desc"}]
+```
+
+---
+
+### Retrieve a Single Record
+
+**Endpoint:** `GET /v0/{baseId}/{tableName}/{recordId}`
+
+Returns a single record by ID.
+
+**Example:**
+```
+GET /v0/appEOG0JKt6pY3fC0/Sales%20calls%204%20analysis/recXXXXXXXXXXXXXX
+```
+
+---
+
+### Create Records
+
+**Endpoint:** `POST /v0/{baseId}/{tableName}`
+
+**Request Body:**
+```json
+{
+  "records": [
+    {
+      "fields": {
+        "Name": "gong_call_id_12345",
+        "Title": "Sales call with prospect",
+        "Current ESP": "Klaviyo",
+        "Has tried Omnisend": "No"
+      }
+    }
+  ],
+  "typecast": false
+}
+```
+
+**Notes:**
+- Set `typecast: true` to enable automatic data type conversion from strings
+- Default is `typecast: false` for data integrity
+- Useful for integrating with third-party data sources
+- Attachment URLs expire 2 hours after being returned
+- Cannot create records in synced tables ("Calls from 2025-07-14 to now", "CSM calls")
+
+---
+
+### Update/Upsert Records
+
+**Endpoint:** `PATCH /v0/{baseId}/{tableName}`
+
+**For Update:**
+```json
+{
+  "records": [
+    {
+      "id": "recXXXXXXXXXXXXXX",
+      "fields": {
+        "Current ESP": "Mailchimp",
+        "Has tried Omnisend": "Yes"
+      }
+    }
+  ]
+}
+```
+
+**For Upsert (Create or Update):**
+```json
+{
+  "records": [
+    {
+      "fields": {
+        "Name": "gong_call_id_12345",
+        "Title": "Updated call title"
+      }
+    }
+  ],
+  "typecast": false
+}
+```
+
+**Response Structure for Upsert:**
+The response will include:
+- `records`: Array of all records (created and updated)
+- `createdRecords`: Array of record IDs that were created
+- `updatedRecords`: Array of record IDs that were updated
+
+---
+
+### Delete Records
+
+**Endpoint:** `DELETE /v0/{baseId}/{tableName}/{recordId}`
+
+Deletes a single record by ID.
+
+**Example:**
+```
+DELETE /v0/appEOG0JKt6pY3fC0/Sales%20calls%204%20analysis/recXXXXXXXXXXXXXX
+```
+
+**Restrictions:**
+- Cannot delete records from synced tables ("Calls from 2025-07-14 to now", "CSM calls")
+
+---
+
+## Data Type Reference
+
+### Attachment Fields
+
+Attachment objects contain the following properties:
+
+| Property | Type | Description |
+|---|---|---|
+| id | string | Unique attachment ID |
+| url | string | Download URL (expires in 2 hours) |
+| filename | string | Original filename |
+| size | number | File size in bytes |
+| type | string | MIME type (e.g., "image/jpeg") |
+| width | number | Image width in pixels (if image) |
+| height | number | Image height in pixels (if image) |
+| thumbnails.small.url | string | Small thumbnail URL |
+| thumbnails.large.url | string | Large thumbnail URL |
+| thumbnails.small.width | number | Small thumbnail width |
+| thumbnails.small.height | number | Small thumbnail height |
+| thumbnails.large.width | number | Large thumbnail width |
+| thumbnails.large.height | number | Large thumbnail height |
+
+**Important:** Download attachments to persist them beyond the 2-hour URL expiration window.
+
+### Collaborator Objects
+
+Created by and Last modified by fields return collaborator objects:
+
+```json
+{
+  "id": "usraDiHD8nULYJghK",
+  "email": "user@omnisend.com",
+  "name": "User Name"
+}
+```
+
+Properties:
+- `id` (string): Unique user ID
+- `email` (string): User's email address
+- `name` (string): User's display name (optional, may be empty)
+
+### Date and Time Format
+
+All dates and times are in ISO 8601 format with UTC timezone:
+
+```
+"2025-01-14T10:03:50.000Z"
+```
+
+### Duration Format
+
+Duration fields return values in seconds:
+
+```json
+3600
+```
+
+### Linked Record Arrays
+
+Link fields return arrays of record IDs:
+
+```json
+["recXXXXXXXXXXXXXX", "recYYYYYYYYYYYYYY", "recZZZZZZZZZZZZZZ"]
+```
+
+### Lookup Fields
+
+Lookup fields return arrays of values from linked records. Type depends on the source field:
+
+```json
+["value1", "value2", "value3"]
+```
+
+Or for complex types:
+
+```json
+[
+  {"property": "value"},
+  {"property": "value"}
+]
+```
+
+### Formula Fields
+
+Formula fields return computed values. The "Call type" field is an example:
+
+```
+IF(FIND("@omnisend.com", {Participant email domains}), "CSM", "Sales")
+```
+
+Returns: "Sales" or "CSM"
+
+### Multiple Select Fields
+
+Multiple select fields return arrays of selected values:
+
+```json
+["Poor performance results", "High costs", "Capability ceiling"]
+```
+
+### Single Select Fields
+
+Single select fields return a single string value:
+
+```json
+"Klaviyo"
+```
+
+---
+
+## Field ID vs Field Name
+
+**Important:** Field names and field IDs can be used interchangeably in API requests.
+
+- **Field IDs** (e.g., `fldc3lJqmEQ4ZLtv0`) are permanent and recommended for API usage
+- **Field Names** (e.g., `Name`) are user-friendly but subject to change
+
+**Best Practice:** Use field IDs in production code to avoid breaking changes if field names are renamed in Airtable.
+
+---
+
+## Special Mention Tokens in Long Text Fields
+
+Long text fields may contain mention tokens representing @ mentions in Airtable:
+
+```html
+<airtable:mention id="menE1i9oBaGX3DseR">@John</airtable:mention>
+```
+
+**Important Notes:**
+- Mention tokens CANNOT be created via the API
+- Leave mention tokens intact when updating long text fields
+- Remove mention tokens entirely if they're no longer needed
+- Use HTML parsing if you need to extract mentions programmatically
+
+---
+
+## Automatic Data Type Conversion
+
+The Airtable API supports best-effort automatic data conversion when the `typecast` parameter is set to `true`:
+
+**Example Request:**
+```json
+{
+  "records": [
+    {
+      "fields": {
+        "Created time": "2025-01-14",
+        "Duration": "3600"
+      }
+    }
+  ],
+  "typecast": true
+}
+```
+
+**Notes:**
+- Default behavior: `typecast: false` (disabled for data integrity)
+- Enable conversion when integrating with third-party data sources
+- Helpful when source systems export all values as strings
+
+---
+
+## Error Handling
+
+### HTTP Status Codes
+
+- **200-299** - Success
+- **429** - Rate limit exceeded (wait 30 seconds before retry)
+- **4xx** - Client errors (invalid request, authentication failure, not found)
+- **5xx** - Server errors
+
+### Rate Limiting
+
+When rate limit is exceeded:
+- HTTP Status: `429 Too Many Requests`
+- Action Required: Wait 30 seconds before retrying
+- Limit: 5 requests per second per base (applies to all plans)
+
+### Synced Table Errors
+
+For synced tables ("Calls from 2025-07-14 to now" and "CSM calls"):
+- POST requests return 403 Forbidden
+- DELETE requests return 403 Forbidden
+- PATCH to synced fields returns 403 Forbidden
+- GET requests work normally
+
+---
+
+## Integration Recommendations
+
+### Official Client Libraries
+
+Use these official and community-built clients for easier integration:
+
+- **JavaScript:** `airtable.js` (Node.js + browser) - Includes built-in retry logic
+- **Ruby:** `airrecord`
+- **.NET:** `airtable.net`
+- **Python 3:** `pyairtable`
+- **Python 2/3:** `airtable.py`
+
+### Field Name Changes
+
+If you rename a field in Airtable:
+- Field IDs remain unchanged (recommended for API)
+- Field names change (will break code using names)
+- API implementations using field IDs are unaffected
+- Always update API code using field names
+
+### Attachment Persistence Strategy
+
+1. Download attachment files immediately when received
+2. Store files locally (S3, filesystem, etc.)
+3. Store metadata separately (filename, size, type)
+4. Do not rely on Airtable URLs after 2 hours
+5. Maintain a mapping of attachment IDs to your storage
+
+---
+
+## Quick Reference: All Tables
+
+| Table Name | Table ID | Purpose | Write Permission |
+|---|---|---|---|
+| Calls from 2025-07-14 to now | tblGAndVt1DSrXM1n | Synced Gong call data | Read-only |
+| Sales calls 4 analysis | tblw0s8AxWQyDEF0I | Main sales call analysis | Full |
+| Reason for change | tblOQVeFdcbow0HG2 | ESP switching reasons | Full |
+| Holding back | tblNDXYxggWK2NwFF | Objections/blockers | Full |
+| What else considering | tblGAFF72sByeliWE | Competitor alternatives | Full |
+| Feature requests | tblneQWme170nsPK0 | Feature gaps | Full |
+| Pricing questions | tblnttfaFxvd5pJ7y | Pricing concerns | Full |
+| Usability issues | tbl9ZgI1uUNBQhPkt | UX problems | Full |
+| Feature request list | tblUySjxQ8FefOkjD | Aggregated features | Full |
+| Pricing questinos context | tblOHKL6njojJ22yg | Pricing categories | Full |
+| Sales calls analysis old | tbla2cTQlhCLQcMhc | Legacy analysis | Full |
+| product area | tblJINJr2nN1kbTpi | Product categories | Full |
+| CSM calls | tblq25HwTAGZ6g9kg | CSM call records | Read-only |
+
+---
+
+**Documentation Last Updated:** January 2026
+**Base ID:** appEOG0JKt6pY3fC0
+**API Version:** v0
+**Primary Analysis Table ID:** tblw0s8AxWQyDEF0I

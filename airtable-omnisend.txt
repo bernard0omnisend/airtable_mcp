@@ -1,0 +1,589 @@
+# Airtable API Documentation: Voice of Customer Base
+
+## Overview
+
+This documentation covers the Airtable API for the "Voice of Customer" base, which provides programmatic access to customer feedback, insights, and related business data.
+
+**Base ID:** `appePjRN3SOvoFcaO`
+
+## API Fundamentals
+
+### Authentication
+
+The API uses token-based authentication with HTTP Bearer tokens. All requests must include:
+
+```
+Authorization: Bearer YOUR_SECRET_API_TOKEN
+```
+
+All requests must be made over HTTPS.
+
+**Example Request:**
+```
+curl https://api.airtable.com/v0/appePjRN3SOvoFcaO/Feedback \
+  -H "Authorization: Bearer YOUR_SECRET_API_TOKEN"
+```
+
+### Rate Limits
+
+- **Limit:** 5 requests per second per base
+- **Error Code:** 429 (Too Many Requests)
+- **Wait Time:** 30 seconds before retrying after rate limit hit
+- **Note:** This limit applies to all plans; higher limits are not available
+
+### General Information
+
+- The API follows REST semantics and returns JSON-encoded responses
+- Standard HTTP status codes indicate operation outcomes
+- Personal access tokens are recommended for development (create at `/create/tokens`)
+- For production, consider OAuth authentication
+- Attachment URLs expire 2 hours after being returned; download them to persist
+
+### Related APIs
+
+- **Metadata API:** List bases, tables, fields, and views
+- **Enterprise API:** Manage collaborators, invites, shares, and block installations
+- **Webhooks API:** Receive programmatic notifications on data changes
+
+---
+
+## Tables and Schema
+
+### Table 1: Feedback
+
+**Table ID:** `tbl9EvuE0SM2o57OP`
+
+Stores customer feedback collected from multiple sources (Intercom, Slack, Gong calls).
+
+#### Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Conversation ID | fldOBVUsHJtIZZEeN | Text | Single line of text. Unique identifier for the conversation. |
+| Feedback Name | fldT0NYizSZg2j6rN | Text | Single line of text. Human-readable feedback title. |
+| Conversation link | fldm9fpecaBrc7r2w | URL | Valid URL link to the original conversation. |
+| Full Conversations | flddHcZdk9Uw3g34a | Long text | Multiple lines of text. May contain mention tokens for @ references. |
+| Gong call ID | fldzOHPPJHIBGOx39 | Link to another record | Array of linked record IDs from CSM calls table. |
+| Transcript (from Gong call ID) | fldlt231EHNirnDIO | Lookup | Array of Transcript fields from linked CSM calls records. |
+| Brand ID | fldrsCMd52uXNw5Fx | Link to another record | Array of linked record IDs from Companies 4 Gedas table. |
+| Platform (from Brand ID) | fldhvcZ4Zg55cSFeX | Lookup | Array of Platform fields from linked Companies 4 Gedas records. Examples: "WooCommerce", "Shopify" |
+| Last churn date | fldt6qBUVUCOb7ZMC | Lookup | Array of Last churn date fields from linked Companies 4 Gedas records. |
+| First payment (from Brand ID) | fldCwgZUEGVGMrVLx | Lookup | Array of First payment date fields from linked Companies 4 Gedas records. |
+| Lifecycle | fldklPK7b8helrZAl | Formula | Computed value. Returns "Onboarding" or "Pre-churn" based on payment and churn dates. |
+| Date Created | fldrxM4e9DJqQEyHW | Created time | UTC date and time when record was created (ISO 8601 format). |
+| Feedback Source | fldYhR4waLBjJpDA5 | Text | Source of feedback (e.g., "Intercom", "Slack"). |
+| Top 5 insights collected (General & Intercom) | fldR5ojxhMezbds4D | Lookup | Top insights from general and Intercom sources. |
+| Top 5 insights collected (Gong) | fldrMylonyyqb9tDe | Lookup | Top insights from Gong calls. |
+| Insights | fldttPsWTMVctmIym | Link to another record | Array of linked record IDs from Insights table. |
+| Processed | fldPCOb5McUt9jmV5 | Checkbox | Boolean field; true when checked. |
+| Created By | fldjeMQDNGQmEyIcm | Created by | Collaborator object with id, email, and name. |
+| Screenshot or video | fldtITUGw7lvoAZhg | Attachment | Array of attachment objects with metadata and thumbnail URLs. |
+| Screenshot / video | fld7UoMrzcWOk7Rx3 | Attachment | Array of attachment objects. |
+| Last Close At | flduoPIEf8V4alep4 | Date and time | UTC date and time (ISO 8601 format). |
+| Current MRR | fld2IuvrBxZGYKeEM | Lookup | Array of Current MRR values from linked Companies 4 Gedas records. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Feedback`
+- Retrieve record: `GET /v0/{baseId}/Feedback/{recordId}`
+- Create records: `POST /v0/{baseId}/Feedback`
+- Update/Upsert records: `PATCH /v0/{baseId}/Feedback`
+- Delete records: `DELETE /v0/{baseId}/Feedback/{recordId}`
+
+---
+
+### Table 2: Insights
+
+Stores extracted insights from customer feedback with links to source feedback and brands.
+
+#### Key Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Brand ID | fldHSBeli5qGPjOC6 | Link to another record | Link to Companies 4 Gedas table. |
+| Full Conversations (from Linked feedback) | fldqmVmuk9PnNZYTC | Lookup | Text from linked Feedback records. |
+| Feedback Source (from Linked feedback) | fldtgFhNXKPtpY6Uv | Lookup | Source field from linked Feedback records. |
+| Linked BID | fldjka9uYjMsg8w1y | Text | Linked brand ID reference. |
+| Linked BID text | fldXacva84ZHm6CAp | Formula | Computed value for linked brand ID. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Insights`
+- Retrieve record: `GET /v0/{baseId}/Insights/{recordId}`
+- Create records: `POST /v0/{baseId}/Insights`
+- Update/Upsert records: `PATCH /v0/{baseId}/Insights`
+- Delete records: `DELETE /v0/{baseId}/Insights/{recordId}`
+
+---
+
+### Table 3: Problems
+
+Tracks identified problems or issues reported by customers.
+
+#### Key Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Brand IDs | fld4KcuBcyvcckCbE | Link to multiple records | Links to multiple company records. |
+| Brand ID Rollup (from Brand IDs) | fldIyFZL8Y6UTR9Uk | Rollup | Aggregated data from linked Brand IDs. |
+| Account MRR Rollup (from Brand IDs) | fld7HgmQyQOFbPzqU | Rollup | Aggregated MRR values from linked brands. |
+| Total MRR | fldDSmUMPsVyADjHj | Currency | Total Monthly Recurring Revenue. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Problems`
+- Retrieve record: `GET /v0/{baseId}/Problems/{recordId}`
+- Create records: `POST /v0/{baseId}/Problems`
+- Update/Upsert records: `PATCH /v0/{baseId}/Problems`
+- Delete records: `DELETE /v0/{baseId}/Problems/{recordId}`
+
+---
+
+### Table 4: Product area
+
+Categorizes feedback by product areas or features.
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Product area`
+- Retrieve record: `GET /v0/{baseId}/Product area/{recordId}`
+- Create records: `POST /v0/{baseId}/Product area`
+- Update/Upsert records: `PATCH /v0/{baseId}/Product area`
+- Delete records: `DELETE /v0/{baseId}/Product area/{recordId}`
+
+---
+
+### Table 5: Feedback type
+
+Categorizes feedback by type (bug report, feature request, etc.).
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Feedback type`
+- Retrieve record: `GET /v0/{baseId}/Feedback type/{recordId}`
+- Create records: `POST /v0/{baseId}/Feedback type`
+- Update/Upsert records: `PATCH /v0/{baseId}/Feedback type`
+- Delete records: `DELETE /v0/{baseId}/Feedback type/{recordId}`
+
+---
+
+### Table 6: Themes
+
+Groups feedback into themes or topics.
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Themes`
+- Retrieve record: `GET /v0/{baseId}/Themes/{recordId}`
+- Create records: `POST /v0/{baseId}/Themes`
+- Update/Upsert records: `PATCH /v0/{baseId}/Themes`
+- Delete records: `DELETE /v0/{baseId}/Themes/{recordId}`
+
+---
+
+### Table 7: Companies 4 Gedas
+
+Master table for company/brand information with financial data.
+
+#### Key Fields
+
+| Field Name | Field ID | Type | Description |
+|---|---|---|---|
+| Brand ID | fld6zlHo9efl9rN7b | Text | Unique brand identifier. |
+| Current MRR | fldqfUY9ULULUo7kx | Currency | Current Monthly Recurring Revenue for individual company. |
+| Account MRR | fldBBuG0cOvYwSFjw | Currency | Total Account Monthly Recurring Revenue. |
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Companies 4 Gedas`
+- Retrieve record: `GET /v0/{baseId}/Companies 4 Gedas/{recordId}`
+- Create records: `POST /v0/{baseId}/Companies 4 Gedas`
+- Update/Upsert records: `PATCH /v0/{baseId}/Companies 4 Gedas`
+- Delete records: `DELETE /v0/{baseId}/Companies 4 Gedas/{recordId}`
+
+---
+
+### Table 8: Opportunities
+
+Tracks business opportunities related to customer feedback.
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Opportunities`
+- Retrieve record: `GET /v0/{baseId}/Opportunities/{recordId}`
+- Create records: `POST /v0/{baseId}/Opportunities`
+- Update/Upsert records: `PATCH /v0/{baseId}/Opportunities`
+- Delete records: `DELETE /v0/{baseId}/Opportunities/{recordId}`
+
+---
+
+### Table 9: CSM calls
+
+Records of Customer Success Manager calls, linked to feedback.
+
+**Restrictions:**
+- POST requests to create records will fail
+- DELETE requests to delete records will fail
+- READ operations are allowed only
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/CSM calls` (allowed)
+- Retrieve record: `GET /v0/{baseId}/CSM calls/{recordId}` (allowed)
+- Create records: `POST /v0/{baseId}/CSM calls` (NOT ALLOWED)
+- Delete records: `DELETE /v0/{baseId}/CSM calls/{recordId}` (NOT ALLOWED)
+
+---
+
+### Table 10: Flywheel progress
+
+Tracks progress on feedback-driven initiatives.
+
+#### Available Operations
+
+- List records: `GET /v0/{baseId}/Flywheel progress`
+- Retrieve record: `GET /v0/{baseId}/Flywheel progress/{recordId}`
+- Create records: `POST /v0/{baseId}/Flywheel progress`
+- Update/Upsert records: `PATCH /v0/{baseId}/Flywheel progress`
+- Delete records: `DELETE /v0/{baseId}/Flywheel progress/{recordId}`
+
+---
+
+## API Operations Guide
+
+### List Records
+
+**Endpoint:** `GET /v0/{baseId}/{tableName}`
+
+**Query Parameters:**
+- `fields`: Comma-separated list of field names to return
+- `filterByFormula`: Airtable formula syntax for filtering records
+- `maxRecords`: Maximum number of records to return per request
+- `pageSize`: Number of records per page (default: 100, max: 100)
+- `sort`: Sort order (e.g., `[{field: "Date Created", direction: "desc"}]`)
+- `view`: Specific view to list records from
+- `offset`: Pagination offset for retrieving next page
+
+**Example:**
+```
+GET /v0/appePjRN3SOvoFcaO/Feedback?maxRecords=10&sort=[{"field":"Date Created","direction":"desc"}]
+```
+
+---
+
+### Retrieve a Single Record
+
+**Endpoint:** `GET /v0/{baseId}/{tableName}/{recordId}`
+
+Returns a single record by ID.
+
+**Example:**
+```
+GET /v0/appePjRN3SOvoFcaO/Feedback/recXXXXXXXXXXXXXX
+```
+
+---
+
+### Create Records
+
+**Endpoint:** `POST /v0/{baseId}/{tableName}`
+
+**Request Body:**
+```json
+{
+  "records": [
+    {
+      "fields": {
+        "Feedback Name": "Customer feedback title",
+        "Conversation ID": "conv_12345",
+        "Feedback Source": "Intercom"
+      }
+    }
+  ],
+  "typecast": false
+}
+```
+
+**Notes:**
+- Set `typecast: true` to enable automatic data type conversion from strings
+- Default is `typecast: false` for data integrity
+- Useful for integrating with third-party data sources
+- Attachment URLs expire 2 hours after being returned
+
+---
+
+### Update/Upsert Records
+
+**Endpoint:** `PATCH /v0/{baseId}/{tableName}`
+
+**For Update:**
+```json
+{
+  "records": [
+    {
+      "id": "recXXXXXXXXXXXXXX",
+      "fields": {
+        "Feedback Name": "Updated title"
+      }
+    }
+  ]
+}
+```
+
+**For Upsert (Create or Update):**
+```json
+{
+  "records": [
+    {
+      "fields": {
+        "Conversation ID": "unique_key_here",
+        "Feedback Name": "New or updated feedback"
+      }
+    }
+  ],
+  "typecast": false
+}
+```
+
+**Response Structure for Upsert:**
+The response will include:
+- `records`: Array of all records (created and updated)
+- `createdRecords`: Array of record IDs that were created
+- `updatedRecords`: Array of record IDs that were updated
+
+---
+
+### Delete Records
+
+**Endpoint:** `DELETE /v0/{baseId}/{tableName}/{recordId}`
+
+Deletes a single record by ID.
+
+**Example:**
+```
+DELETE /v0/appePjRN3SOvoFcaO/Feedback/recXXXXXXXXXXXXXX
+```
+
+---
+
+## Data Type Reference
+
+### Attachment Fields
+
+Attachment objects contain the following properties:
+
+| Property | Type | Description |
+|---|---|---|
+| id | string | Unique attachment ID |
+| url | string | Download URL (expires in 2 hours) |
+| filename | string | Original filename |
+| size | number | File size in bytes |
+| type | string | MIME type (e.g., "image/jpeg") |
+| width | number | Image width in pixels (if image) |
+| height | number | Image height in pixels (if image) |
+| thumbnails.small.url | string | Small thumbnail URL |
+| thumbnails.large.url | string | Large thumbnail URL |
+| thumbnails.small.width | number | Small thumbnail width |
+| thumbnails.small.height | number | Small thumbnail height |
+| thumbnails.large.width | number | Large thumbnail width |
+| thumbnails.large.height | number | Large thumbnail height |
+
+**Important:** Download attachments to persist them beyond the 2-hour URL expiration window.
+
+### Collaborator Objects
+
+Created by and Last modified by fields return collaborator objects:
+
+```json
+{
+  "id": "usraDiHD8nULYJghK",
+  "email": "kasparas@omnisend.com",
+  "name": "Kasparas Toliušis"
+}
+```
+
+Properties:
+- `id` (string): Unique user ID
+- `email` (string): User's email address
+- `name` (string): User's display name (optional, may be empty)
+
+### Date and Time Format
+
+All dates and times are in ISO 8601 format with UTC timezone:
+
+```
+"2025-10-23T10:03:50.000Z"
+```
+
+### Linked Record Arrays
+
+Link fields return arrays of record IDs:
+
+```json
+["recXXXXXXXXXXXXXX", "recYYYYYYYYYYYYYY", "recZZZZZZZZZZZZZZ"]
+```
+
+### Lookup Fields
+
+Lookup fields return arrays of values from linked records. Type depends on the source field:
+
+```json
+["value1", "value2", "value3"]
+```
+
+Or for complex types:
+
+```json
+[
+  {"property": "value"},
+  {"property": "value"}
+]
+```
+
+### Formula Fields
+
+Formula fields return computed values. Common return types:
+- `string` - Text result
+- `number` - Numeric result
+- `array` - Multiple values
+
+**Example Formula (Feedback table Lifecycle field):**
+```
+IF(AND(
+  {First payment (from Brand ID)},
+  {Date Created},
+  DATETIME_DIFF({Date Created}, {First payment (from Brand ID)}, 'days') >= 0,
+  DATETIME_DIFF({Date Created}, {First payment (from Brand ID)}, 'days') <= 30
+), "Onboarding", IF(AND(
+  {Last churn date},
+  {Date Created},
+  ARRAYJOIN({Current MRR}, "") = "0",
+  DATETIME_DIFF({Last churn date}, {Date Created}, 'days') >= 0,
+  DATETIME_DIFF({Last churn date}, {Date Created}, 'days') <= 60
+), "Pre-churn"))
+```
+
+---
+
+## Field ID vs Field Name
+
+**Important:** Field names and field IDs can be used interchangeably in API requests.
+
+- **Field IDs** (e.g., `fldOBVUsHJtIZZEeN`) are permanent and recommended for API usage
+- **Field Names** (e.g., `Conversation ID`) are user-friendly but subject to change
+
+**Best Practice:** Use field IDs in production code to avoid breaking changes if field names are renamed in Airtable.
+
+---
+
+## Special Mention Tokens in Long Text Fields
+
+Long text fields may contain mention tokens representing @ mentions in Airtable:
+
+```html
+<airtable:mention id="menE1i9oBaGX3DseR">@Alex</airtable:mention>
+```
+
+**Important Notes:**
+- Mention tokens CANNOT be created via the API
+- Leave mention tokens intact when updating long text fields
+- Remove mention tokens entirely if they're no longer needed
+- Use HTML parsing if you need to extract mentions programmatically
+
+---
+
+## Automatic Data Type Conversion
+
+The Airtable API supports best-effort automatic data conversion when the `typecast` parameter is set to `true`:
+
+**Example Request:**
+```json
+{
+  "records": [
+    {
+      "fields": {
+        "Date Created": "2025-01-14",
+        "Current MRR": "1500"
+      }
+    }
+  ],
+  "typecast": true
+}
+```
+
+**Notes:**
+- Default behavior: `typecast: false` (disabled for data integrity)
+- Enable conversion when integrating with third-party data sources
+- Helpful when source systems export all values as strings
+
+---
+
+## Error Handling
+
+### HTTP Status Codes
+
+- **200-299** - Success
+- **429** - Rate limit exceeded (wait 30 seconds before retry)
+- **4xx** - Client errors (invalid request, authentication failure, not found)
+- **5xx** - Server errors
+
+### Rate Limiting
+
+When rate limit is exceeded:
+- HTTP Status: `429 Too Many Requests`
+- Action Required: Wait 30 seconds before retrying
+- Limit: 5 requests per second per base (applies to all plans)
+
+---
+
+## Integration Recommendations
+
+### Official Client Libraries
+
+Use these official and community-built clients for easier integration:
+
+- **JavaScript:** `airtable.js` (Node.js + browser) - Includes built-in retry logic
+- **Ruby:** `airrecord`
+- **.NET:** `airtable.net`
+- **Python 3:** `pyairtable`
+- **Python 2/3:** `airtable.py`
+
+### Field Name Changes
+
+If you rename a field in Airtable:
+- Field IDs remain unchanged (recommended for API)
+- Field names change (will break code using names)
+- API implementations using field IDs are unaffected
+- Always update API code using field names
+
+### Attachment Persistence Strategy
+
+1. Download attachment files immediately when received
+2. Store files locally (S3, filesystem, etc.)
+3. Store metadata separately (filename, size, type)
+4. Do not rely on Airtable URLs after 2 hours
+5. Maintain a mapping of attachment IDs to your storage
+
+---
+
+## Quick Reference: All Tables
+
+| Table Name | Table ID | Purpose | Write Permission |
+|---|---|---|---|
+| Feedback | tbl9EvuE0SM2o57OP | Customer feedback collection | Full |
+| Insights | - | Extracted insights | Full |
+| Problems | - | Problem tracking | Full |
+| Product area | - | Product categorization | Full |
+| Feedback type | - | Feedback categorization | Full |
+| Themes | - | Theme grouping | Full |
+| Companies 4 Gedas | - | Company/brand master data | Full |
+| Opportunities | - | Business opportunities | Full |
+| CSM calls | - | Customer Success Manager calls | Read-only |
+| Flywheel progress | - | Initiative tracking | Full |
+
+---
+
+**Documentation Last Updated:** January 2026
+**Base ID:** appePjRN3SOvoFcaO
+**API Version:** v0
+**Feedback Table ID:** tbl9EvuE0SM2o57OP
